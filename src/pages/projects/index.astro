@@ -3,20 +3,22 @@ import { getCollection } from 'astro:content';
 import ProjectCard from '../../components/projects/ProjectCard.astro';
 import ProjectSearch from '../../components/projects/ProjectSearch.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { compareProjects } from '../../data/project-priorities';
+import { site } from '../../data/site';
 
-const projects = (await getCollection('projects')).sort((a, b) => b.data.order - a.data.order);
+const projects = (await getCollection('projects')).sort(compareProjects);
 ---
 
 <BaseLayout
-  title="All Projects — Project Portfolio"
+  title={`Projects — ${site.name}`}
   description="Browse academic and personal computer science projects by name, period, discipline, or technology."
   active="projects"
+  pageType="CollectionPage"
 >
   <main id="main-content" class="projects-page page-shell">
     <header class="page-intro">
-      <p class="eyebrow">Project archive</p>
-      <h1>All projects.</h1>
-      <p>Search by name or combine tags to find work by period, discipline, origin, language, or technology.</p>
+      <h1 class="section-title"><span class="section-title__prefix">~/</span>projects</h1>
+      <p data-i18n-en="Search by name or combine tags to find work by period, discipline, origin, language, or technology." data-i18n-pt="Busque por nome ou combine tags para encontrar projetos por período, disciplina, origem, linguagem ou tecnologia." data-i18n-es="Busca por nombre o combina etiquetas para encontrar proyectos por período, disciplina, origen, lenguaje o tecnología.">Search by name or combine tags to find work by period, discipline, origin, language, or technology.</p>
     </header>
 
     <ProjectSearch projects={projects} />
@@ -26,8 +28,8 @@ const projects = (await getCollection('projects')).sort((a, b) => b.data.order -
     </div>
     <div class="no-results" data-no-results hidden>
       <span aria-hidden="true">⌁</span>
-      <h2>No projects found.</h2>
-      <p>Try a different name or remove one of the selected tags.</p>
+      <h2 data-i18n-en="No projects found." data-i18n-pt="Nenhum projeto encontrado." data-i18n-es="No se encontraron proyectos.">No projects found.</h2>
+      <p data-i18n-en="Try a different name or remove one of the selected tags." data-i18n-pt="Tente outro nome ou remova uma das tags selecionadas." data-i18n-es="Prueba otro nombre o elimina alguna de las etiquetas seleccionadas.">Try a different name or remove one of the selected tags.</p>
     </div>
   </main>
 </BaseLayout>

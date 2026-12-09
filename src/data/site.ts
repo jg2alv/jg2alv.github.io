@@ -10,24 +10,26 @@ export interface SocialLink {
 
 interface SiteData {
   name: string;
+  shortName: string;
   readonly monogram: string;
   role: string;
   institution: string;
   description: string;
+  aliases: string[];
   email: string;
   readonly copyrightYear: number;
   socialLinks: SocialLink[];
 }
 
 export const site: SiteData = {
-  name: 'João Vaz',
-  get monogram() {
-    return this.name.trim().slice(0, 2).toUpperCase();
-  },
-  role: 'Computer scientist and researcher',
+  name: 'João Gabriel Guimarães Alves Vaz',
+  shortName: 'João Vaz',
+  monogram: 'JG',
+  role: 'B.Sc.',
   institution: 'Universidade Federal de Minas Gerais',
   description:
-    'A project-focused portfolio featuring academic and personal work in computer science.',
+    'João Gabriel Guimarães Alves Vaz (jgvaz / jg2alv), Computer Science student at DCC/UFMG, Belo Horizonte. Personal and academic projects in software, systems, and data.',
+  aliases: ['João Gabriel Vaz', 'Joao Gabriel Vaz', 'João Vaz', 'jgvaz', 'jg2alv'],
   email: 'jgvaz@ufmg.br',
   get copyrightYear() {
     return new Date().getFullYear();

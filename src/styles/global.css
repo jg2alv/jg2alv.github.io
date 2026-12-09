@@ -59,7 +59,10 @@ p {
 
 h1,
 h2,
-h3 {
+h3,
+h4,
+h5,
+h6 {
   color: var(--foreground);
   font-family: var(--font-display);
   font-weight: 600;
@@ -667,38 +670,10 @@ h3 {
   box-shadow: 0 1.2rem 2.4rem var(--shadow);
 }
 
-.project-visual__bar {
-  display: flex;
-  height: 2rem;
-  align-items: center;
-  gap: 0.34rem;
-  padding-inline: 0.75rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.project-visual__bar i {
-  width: 0.42rem;
-  height: 0.42rem;
-  border-radius: 50%;
-  background: var(--border);
-}
-
-.project-visual__bar i:first-child {
-  background: var(--accent);
-}
-
-.project-visual__bar i:nth-child(2) {
-  background: var(--highlight);
-}
-
-.project-visual__bar i:last-child {
-  background: var(--technology);
-}
-
 .project-diagram {
   display: block;
   width: 100%;
-  height: calc(100% - 2rem);
+  height: 100%;
   font-family: var(--font-mono);
 }
 
@@ -728,7 +703,7 @@ h3 {
 
 .scheduler-graphic {
   display: grid;
-  height: calc(100% - 2rem);
+  height: 100%;
   padding: 8% 7%;
   align-content: center;
   gap: 0.75rem;
@@ -762,7 +737,7 @@ h3 {
 
 .routes-graphic {
   width: 100%;
-  height: calc(100% - 2rem);
+  height: 100%;
 }
 
 .routes-graphic path {
@@ -783,7 +758,7 @@ h3 {
 
 .traces-graphic {
   position: relative;
-  height: calc(100% - 2rem);
+  height: 100%;
   padding: 6%;
 }
 
@@ -842,7 +817,7 @@ h3 {
 
 .compiler-graphic {
   display: grid;
-  height: calc(100% - 2rem);
+  height: 100%;
   padding: 10% 9%;
   align-content: center;
   gap: 0.42rem;
@@ -861,7 +836,7 @@ h3 {
 
 .pixels-graphic {
   display: grid;
-  height: calc(100% - 2rem);
+  height: 100%;
   padding: 7%;
   grid-template-columns: repeat(7, 1fr);
   gap: clamp(0.12rem, 0.8vw, 0.38rem);
@@ -878,7 +853,7 @@ h3 {
 
 .data-graphic {
   position: relative;
-  height: calc(100% - 2rem);
+  height: 100%;
 }
 
 .data-graphic__database {

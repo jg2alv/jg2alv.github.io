@@ -7,17 +7,25 @@ interface Props {
   icon: SocialIcon;
   tooltipId: string;
   newTab?: boolean;
+  displayLabel?: string;
 }
 
-const { href, label, icon, tooltipId, newTab = true } = Astro.props;
+const { href, label, icon, tooltipId, newTab = true, displayLabel } = Astro.props;
 const isWebLink = /^https?:/.test(href);
+const contactLabels = displayLabel
+  ? { en: 'Email', pt: 'Email', es: 'Correo electrónico' }
+  : { en: 'Contact', pt: 'Contato', es: 'Contacto' };
+const accessibleLabel = (name: string) => displayLabel ? `${name}: ${displayLabel}` : name;
 ---
 
-<span class="icon-link-wrap">
+<span class:list={['icon-link-wrap', { 'icon-link-wrap--labelled': Boolean(displayLabel) }]}>
   <a
-    class="icon-link"
+    class:list={['icon-link', { 'icon-link--labelled': Boolean(displayLabel) }]}
     href={href}
-    aria-label={label}
+    aria-label={accessibleLabel(label)}
+    data-i18n-aria-label-en={icon === 'contact' ? accessibleLabel(contactLabels.en) : undefined}
+    data-i18n-aria-label-pt={icon === 'contact' ? accessibleLabel(contactLabels.pt) : undefined}
+    data-i18n-aria-label-es={icon === 'contact' ? accessibleLabel(contactLabels.es) : undefined}
     aria-describedby={tooltipId}
     target={newTab ? '_blank' : undefined}
     rel={newTab && isWebLink ? 'noreferrer' : undefined}
@@ -70,6 +78,7 @@ const isWebLink = /^https?:/.test(href);
         </svg>
       )
     }
+    {displayLabel && <><span class="icon-link__label">{displayLabel}</span><span class="icon-link__arrow" aria-hidden="true">↗</span></>}
   </a>
-  <span class="icon-tooltip" id={tooltipId} role="tooltip">{label}</span>
+  <span class="icon-tooltip" id={tooltipId} role="tooltip" data-i18n-en={icon === 'contact' ? contactLabels.en : undefined} data-i18n-pt={icon === 'contact' ? contactLabels.pt : undefined} data-i18n-es={icon === 'contact' ? contactLabels.es : undefined}>{label}</span>
 </span>

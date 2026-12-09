@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { withBase } from '../../utils/paths';
 import ProjectTags from '../common/ProjectTags.astro';
 import ProjectVisual from './ProjectVisual.astro';
+import { getProjectLocales } from '../../utils/project-i18n';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -10,11 +11,12 @@ interface Props {
 
 const { project } = Astro.props;
 const { data } = project;
+const { pt, es } = await getProjectLocales(project.id);
 ---
 
-<a class="featured-project" href={withBase(`/projects/${project.id}/`)} aria-label={`Read about ${data.title}`}>
+<a class="featured-project" href={withBase(`/projects/${project.id}/`)} aria-label={`Read about ${data.title}`} data-i18n-aria-label-en={`Read about ${data.title}`} data-i18n-aria-label-pt={`Leia sobre ${data.title}`} data-i18n-aria-label-es={`Lee sobre ${data.title}`}>
   <div class="featured-project__visual">
-    <ProjectVisual variant={data.visual} />
+    <ProjectVisual variant={data.visual} image={data.image} />
   </div>
   <div class="featured-project__content">
     <p class="eyebrow">{data.period}</p>
@@ -22,14 +24,14 @@ const { data } = project;
       <h3>{data.title}</h3>
       <span class="featured-project__arrow" aria-hidden="true">↗</span>
     </div>
-    <p class="featured-project__summary">{data.summary}</p>
-    <p class="featured-project__role">{data.role}</p>
+    <p class="featured-project__summary" data-i18n-en={data.summary} data-i18n-pt={pt.data.summary} data-i18n-es={es.data.summary}>{data.summary}</p>
+    <p class="featured-project__role" data-i18n-en={data.role} data-i18n-pt={pt.data.role} data-i18n-es={es.data.role}>{data.role}</p>
     <ProjectTags
       origin={data.origin}
       period={data.period}
       disciplineTags={data.disciplineTags}
       technologyTags={data.technologyTags}
     />
-    <span class="text-link">Read project details <span aria-hidden="true">→</span></span>
+    <span class="text-link"><span data-i18n-en="Read project details" data-i18n-pt="Ler detalhes do projeto" data-i18n-es="Leer detalles del proyecto">Read project details</span> <span aria-hidden="true">→</span></span>
   </div>
 </a>

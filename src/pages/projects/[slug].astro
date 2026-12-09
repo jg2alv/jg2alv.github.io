@@ -1,6 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import { getProjectLocales } from '../../utils/project-i18n';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -16,8 +17,12 @@ interface Props {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
+const { pt, es } = await getProjectLocales(project.id);
+const [{ Content: PortugueseContent }, { Content: SpanishContent }] = await Promise.all([render(pt), render(es)]);
 ---
 
 <ProjectLayout project={project}>
-  <Content />
+  <div class="project-translation" data-project-language="en" lang="en"><Content /></div>
+  <div class="project-translation" data-project-language="pt" lang="pt-BR"><PortugueseContent /></div>
+  <div class="project-translation" data-project-language="es" lang="es"><SpanishContent /></div>
 </ProjectLayout>

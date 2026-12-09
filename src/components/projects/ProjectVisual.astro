@@ -43,13 +43,16 @@ import PlaylistDurationDiagram from './visuals/PlaylistDurationDiagram.astro';
 import WishlistHistoryDiagram from './visuals/WishlistHistoryDiagram.astro';
 import LanguagePracticeDiagram from './visuals/LanguagePracticeDiagram.astro';
 import ConsoleGamesDiagram from './visuals/ConsoleGamesDiagram.astro';
+import { withBase } from '../../utils/paths';
 
 interface Props {
   variant: CollectionEntry<'projects'>['data']['visual'];
+  image?: string;
 }
 
-const { variant } = Astro.props;
+const { variant, image } = Astro.props;
 const descriptions: Partial<Record<Props['variant'], string>> = {
+  placeholder: 'Placeholder image for an upcoming project.',
   'solar-sorting': 'Three solar systems ranked by decreasing star radius, illustrating the multi-criteria sorting project.',
   'binary-relations': 'A directed relation with pairs (a, b) and (b, c); the dashed added pair (a, c) illustrates transitive closure.',
   'board-games': 'An eight-by-eight Reversi board and a seven-column Connect Four board, representing games managed through a shared interface.',
@@ -99,7 +102,7 @@ const description = descriptions[variant];
 
 <div class:list={['project-visual', `project-visual--${variant}`]} role={description ? 'img' : undefined} aria-label={description} aria-hidden={description ? undefined : 'true'}>
   <div class="project-visual__window" aria-hidden="true">
-    <div class="project-visual__bar"><i></i><i></i><i></i></div>
+    {image && <img class="project-visual__image" src={withBase(image)} alt="" width="640" height="360" loading="lazy" decoding="async" />}
     {variant === 'solar-sorting' && <SolarSortingDiagram />}
     {variant === 'binary-relations' && <BinaryRelationDiagram />}
     {variant === 'board-games' && <BoardGamesDiagram />}

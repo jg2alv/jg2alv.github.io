@@ -94,7 +94,7 @@ void main() {
   }
   float edge = 1. - .4 * pow(length(vUV - .5) * 1.25, 3.);
   float depth = clamp(1. - (length(uCamera - vWorld) - 3.) * .075, .32, 1.);
-  gl_FragColor = vec4(uTint, clamp(strength * edge * depth, 0., .94));
+  gl_FragColor = vec4(uTint, clamp(strength * 1.5 * edge * depth, 0., .98));
 }
 `;
 
@@ -197,6 +197,7 @@ function mountField(canvas: HTMLCanvasElement): () => void {
   const impulses = new Float32Array(32);
   for (let index = 0; index < 8; index++) impulses[index * 4 + 2] = -100;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const interactivePointer = matchMedia('(hover: hover) and (pointer: fine)');
   let visible = true, lost = false, disposed = false, frame = 0, lastPaint = 0;
   let width = 1, height = 1, time = 0, pulseTime = 0, nextImpulse = 0;
   let pointerX = 0, targetX = 0, hoverX = 0, hoverZ = 0, hoverAmount = 0;
@@ -361,8 +362,11 @@ function mountField(canvas: HTMLCanvasElement): () => void {
     impulses[offset + 2] = pulseTime; impulses[offset + 3] = amplitude * .6;
     invalidate();
   }
+  function canInteract(event: PointerEvent) {
+    return interactivePointer.matches && event.pointerType !== 'touch';
+  }
   window.addEventListener('pointermove', (event) => {
-    if (!visible || document.hidden) return;
+    if (!canInteract(event) || !visible || document.hidden) return;
     const point = track(event);
     if (down && point) {
       const now = performance.now();
@@ -372,6 +376,7 @@ function mountField(canvas: HTMLCanvasElement): () => void {
     }
   }, { passive: true, signal: listeners.signal });
   window.addEventListener('pointerdown', (event) => {
+    if (!canInteract(event) || !visible || document.hidden) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (event.target instanceof Element && event.target.closest('a, button, input, textarea, select, summary')) return;
     const point = track(event);
@@ -379,10 +384,24 @@ function mountField(canvas: HTMLCanvasElement): () => void {
     down = true; lastPoint = point; lastEmit = performance.now(); emit(point, .52);
   }, { passive: true, signal: listeners.signal });
   const release = () => { down = false; lastPoint = null; targetHoverAmount = 0; invalidate(); };
-  window.addEventListener('pointerup', release, { passive: true, signal: listeners.signal });
-  window.addEventListener('pointercancel', release, { passive: true, signal: listeners.signal });
+  const releasePointer = (event: PointerEvent) => { if (canInteract(event)) release(); };
+  window.addEventListener('pointerup', releasePointer, { passive: true, signal: listeners.signal });
+  window.addEventListener('pointercancel', releasePointer, { passive: true, signal: listeners.signal });
   window.addEventListener('blur', release, { signal: listeners.signal });
-  document.addEventListener('pointerleave', () => { targetX = 0; release(); }, { signal: listeners.signal });
+  document.addEventListener('pointerleave', (event) => {
+    if (!canInteract(event)) return;
+    targetX = 0; release();
+  }, { signal: listeners.signal });
+  interactivePointer.addEventListener('change', () => {
+    if (interactivePointer.matches) return;
+    pointerX = targetX = 0;
+    hoverX = targetHoverX = 0;
+    hoverZ = targetHoverZ = 0;
+    hoverAmount = targetHoverAmount = 0;
+    impulses.fill(0);
+    nextImpulse = 0; lastEmit = 0;
+    release();
+  }, { signal: listeners.signal });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop(); else { draw(); invalidate(); }
   }, { signal: listeners.signal });

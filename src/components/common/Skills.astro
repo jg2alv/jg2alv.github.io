@@ -1,0 +1,56 @@
+---
+import { programmingSkills, librarySkills, spokenLanguages } from '../../data/skills';
+import { withBase } from '../../utils/paths';
+import LanguageFlag from './LanguageFlag.astro';
+
+interface Props {
+  technologyCounts: Map<string, number>;
+}
+
+const { technologyCounts } = Astro.props;
+const mostFrequent = (items: typeof programmingSkills) => items
+  .filter((item) => (technologyCounts.get(item.tag) ?? 0) > 0)
+  .sort((a, b) => (technologyCounts.get(b.tag) ?? 0) - (technologyCounts.get(a.tag) ?? 0) || a.name.localeCompare(b.name, 'en'))
+  .slice(0, 5);
+const groups = [
+  { path: 'languages', items: mostFrequent(programmingSkills) },
+  { path: 'libs', items: mostFrequent(librarySkills) },
+];
+---
+
+<div class="skills-panel skills-tree">
+  <p class="skills-selection-note" data-i18n-en="Selection: the 5 most frequent technologies in projects, per category." data-i18n-pt="Seleção: as 5 tecnologias mais frequentes nos projetos, por categoria." data-i18n-es="Selección: las 5 tecnologías más frecuentes en proyectos, por categoría.">Selection: the 5 most frequent technologies in projects, per category.</p>
+  {groups.map((group) => (
+    <section class="skills-branch" aria-labelledby={`skills-${group.path}-title`}>
+      <div class="skills-branch__heading">
+        <span class="skills-branch__connector" aria-hidden="true">├──</span>
+        <h3 id={`skills-${group.path}-title`}><span class="skills-branch__prefix">~/skills/</span>{group.path}</h3>
+      </div>
+      <div class="skills-branch__content">
+        <ul class="skills-panel__items">
+          {group.items.map((item) => (
+            <li><a class="skill-chip" href={`${withBase('/projects/')}?${new URLSearchParams({ q: `#${item.tag}` })}`}>{item.name}</a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+  <section class="skills-branch skills-branch--spoken" aria-labelledby="skills-idioms-title">
+    <div class="skills-branch__heading">
+      <span class="skills-branch__connector" aria-hidden="true">└──</span>
+      <h3 id="skills-idioms-title"><span class="skills-branch__prefix">~/skills/</span>idioms</h3>
+      <span class="skills-branch__scale">CEFR</span>
+    </div>
+    <div class="skills-branch__content">
+      <ul class="spoken-languages">
+        {spokenLanguages.map((language) => (
+          <li>
+            <span class="spoken-languages__flag" aria-hidden="true"><LanguageFlag country={language.country} idPrefix="skills-flag" /></span>
+            <span class="spoken-languages__name" data-i18n-en={language.en} data-i18n-pt={language.pt} data-i18n-es={language.es}>{language.en}</span>
+            <span class="spoken-languages__level" aria-label={`CEFR ${language.cefr}`}>{language.cefr}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</div>

@@ -15,6 +15,7 @@ interface SiteData {
   role: string;
   institution: string;
   description: string;
+  aliases: string[];
   email: string;
   readonly copyrightYear: number;
   socialLinks: SocialLink[];
@@ -27,7 +28,8 @@ export const site: SiteData = {
   role: 'B.Sc.',
   institution: 'Universidade Federal de Minas Gerais',
   description:
-    'João Gabriel Guimarães Alves Vaz — Computer Science bachelor student at DCC/UFMG, Belo Horizonte. Academic and personal projects in software, systems, and data.',
+    'João Gabriel Guimarães Alves Vaz (jgvaz / jg2alv), Computer Science student at DCC/UFMG, Belo Horizonte. Personal and academic projects in software, systems, and data.',
+  aliases: ['João Gabriel Vaz', 'Joao Gabriel Vaz', 'João Vaz', 'jgvaz', 'jg2alv'],
   email: 'jgvaz@ufmg.br',
   get copyrightYear() {
     return new Date().getFullYear();

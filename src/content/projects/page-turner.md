@@ -1,6 +1,6 @@
 ---
 title: Page Turner
-summary: "What stays in RAM when space runs out? A C simulator developed by a two-person team compares page-replacement policies and page-table designs, with my analysis in the final report."
+summary: "C simulator and experimental report comparing page-replacement policies and page tables."
 period: "2026-01"
 origin: academic
 discipline: Sistemas Operacionais
@@ -14,9 +14,15 @@ featured: false
 order: 202601
 visual: virtual-memory
 ---
+<h2 id="en-problem" aria-label="Problem">./problem</h2>
+
 Built in a pair, this C simulator replays read and write traces to examine virtual-memory management without modifying the operating system. It models Random, FIFO, LRU, and Second Chance replacement, alongside dense, two-level, three-level, and inverted page tables, recording page faults, dirty-page write-backs, and table storage costs.
 
+<h2 id="en-contribution" aria-label="My contribution">./contribution</h2>
+
 I was responsible for the final report, explaining the rationale for the selected policies and page-table structures, the simulator’s architecture and key data structures, and the design decisions used to interpret the specification. I connected these implementation choices to expectations about access locality, memory pressure, and the overhead of address translation.
+
+<h2 id="en-results" aria-label="Results">./results</h2>
 
 The report compares compiler, matrix-processing, compression, and particle-simulation traces under two experimental settings: increasing physical memory with 4 KiB pages, and holding memory constant while varying page sizes from 2 to 64 KiB. It also examines page-table storage and lookup trade-offs, relates observed behavior to the initial hypotheses, discusses divergences, and identifies possible extensions.
 

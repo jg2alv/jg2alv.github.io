@@ -20,12 +20,6 @@ const sections = [
 
 <header class="site-header">
   <div class="site-header__inner">
-    <div class="header-location" aria-label="Current section" data-i18n-aria-label-en="Current section" data-i18n-aria-label-pt="Seção atual" data-i18n-aria-label-es="Sección actual">
-      <span class="header-location__prompt" aria-hidden="true">~/</span>
-      <a href={`${withBase('/')}#home`}>portfolio</a>
-      <span class="header-location__separator" aria-hidden="true">/</span>
-      <span data-current-section data-i18n={`nav.${active ?? 'home'}`}>{active ?? 'Home'}</span>
-    </div>
     <div class="header-tools">
       <div class="language-switch" role="group" aria-label="Language" data-i18n-aria-label-en="Language" data-i18n-aria-label-pt="Idioma" data-i18n-aria-label-es="Idioma">
         <button class="language-button" type="button" data-language="pt" aria-pressed="false" aria-label="Português" title="Português" lang="pt-BR"><LanguageFlag country="br" /></button>

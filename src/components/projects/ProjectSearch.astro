@@ -8,7 +8,7 @@ interface Props {
 const { projects } = Astro.props;
 const unique = (values: string[]) => [...new Set(values)].sort((a, b) => b.localeCompare(a));
 const origins = unique(projects.map(({ data }) => data.origin));
-const periods = unique(projects.map(({ data }) => data.period));
+const periods = unique(projects.flatMap(({ data }) => data.period ? [data.period] : []));
 const disciplines = unique(projects.flatMap(({ data }) => data.disciplineTags));
 const technologies = unique(projects.flatMap(({ data }) => data.technologyTags));
 const groups = [
@@ -56,9 +56,13 @@ const groups = [
           </fieldset>
         ))
       }
-      <button class="clear-filters" type="button" data-clear-filters disabled data-i18n-en="Clear filters" data-i18n-pt="Limpar filtros" data-i18n-es="Borrar filtros">Clear filters</button>
     </div>
   </details>
+
+  <div class="active-filters" data-active-filters hidden>
+    <div class="active-filter-chips" data-active-filter-chips role="group" aria-label="Selected tags" data-i18n-aria-label-en="Selected tags" data-i18n-aria-label-pt="Tags selecionadas" data-i18n-aria-label-es="Etiquetas seleccionadas"></div>
+    <button class="clear-filters" type="button" data-clear-filters disabled data-i18n-en="Clear filters" data-i18n-pt="Limpar filtros" data-i18n-es="Borrar filtros">Clear filters</button>
+  </div>
 
   <p class="search-status" aria-live="polite" data-search-status data-i18n-en={`Showing all ${projects.length} projects.`} data-i18n-pt={`Exibindo todos os ${projects.length} projetos.`} data-i18n-es={`Mostrando los ${projects.length} proyectos.`}>
     Showing all {projects.length} projects.

@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { withBase } from '../../utils/paths';
 import ProjectTags from '../common/ProjectTags.astro';
 import ProjectVisual from './ProjectVisual.astro';
+import { getProjectLocales, localizedDiscipline } from '../../utils/project-i18n';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -10,6 +11,8 @@ interface Props {
 
 const { project } = Astro.props;
 const { data } = project;
+const { pt, es } = await getProjectLocales(project.id);
+const discipline = localizedDiscipline(data.discipline ?? '');
 const filterValues = [
   data.title,
   data.summary,
@@ -17,6 +20,12 @@ const filterValues = [
   data.discipline,
   data.period,
   data.origin,
+  pt.data.summary,
+  es.data.summary,
+  pt.data.role,
+  es.data.role,
+  discipline.en,
+  discipline.es,
   ...data.disciplineTags,
   ...data.technologyTags,
 ]
@@ -27,6 +36,7 @@ const filterValues = [
 <article
   class="project-card"
   data-project-card
+  data-project-id={project.id}
   data-search={filterValues}
   data-origin={data.origin}
   data-period={data.period}
@@ -34,10 +44,11 @@ const filterValues = [
   data-technology={data.technologyTags.join(' ')}
 >
   <a class="project-card__link" href={withBase(`/projects/${project.id}/`)} aria-label={`Read about ${data.title}`} data-i18n-aria-label-en={`Read about ${data.title}`} data-i18n-aria-label-pt={`Leia sobre ${data.title}`} data-i18n-aria-label-es={`Lee sobre ${data.title}`}>
-    <ProjectVisual variant={data.visual} />
-    <div class="project-card__content">
+    <ProjectVisual variant={data.visual} image={data.image} />
+    <div class="project-card__content" data-nosnippet={data.placeholder || undefined}>
       <h2>{data.title}</h2>
-      <p>{data.summary}</p>
+      {data.placeholder && <span class="project-pending" data-i18n-en="Coming soon" data-i18n-pt="Em breve" data-i18n-es="Próximamente">Coming soon</span>}
+      <p data-i18n-en={data.summary} data-i18n-pt={pt.data.summary} data-i18n-es={es.data.summary}>{data.summary}</p>
       <ProjectTags
         origin={data.origin}
         period={data.period}

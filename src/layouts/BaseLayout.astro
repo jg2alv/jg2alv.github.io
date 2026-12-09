@@ -8,19 +8,29 @@ import '../styles/global.css';
 import '../styles/identity.css';
 import { withBase } from '../utils/paths';
 import { PREFERENCE_KEYS } from '../utils/preferences';
+import { pageStructuredData, serializeStructuredData, type SchemaEntity } from '../utils/seo';
 
 interface Props {
   title?: string;
   description?: string;
   active?: 'home' | 'projects';
+  noindex?: boolean;
+  pageType?: 'ProfilePage' | 'CollectionPage' | 'WebPage';
+  structuredData?: SchemaEntity[];
 }
 
 const {
-  title = `${site.name} — Project Portfolio`,
+  title = `${site.name} — Portfolio`,
   description = site.description,
   active,
+  noindex = false,
+  pageType = active === 'home' ? 'ProfilePage' : 'WebPage',
+  structuredData = [],
 } = Astro.props;
-const canonicalURL = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const homeURL = new URL(withBase('/'), canonicalURL);
+const socialImage = new URL(withBase('/images/social-preview.png'), canonicalURL);
+const schema = pageStructuredData({ canonicalURL, homeURL, title, description, pageType, entities: structuredData });
 ---
 
 <!doctype html>
@@ -29,14 +39,30 @@ const canonicalURL = Astro.site ? new URL(Astro.url.pathname, Astro.site) : unde
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     <meta name="theme-color" content="#f7f8fa" data-theme-color />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta name="twitter:card" content="summary" />
-    {canonicalURL && <link rel="canonical" href={canonicalURL} />}
+    <meta property="og:url" content={canonicalURL.href} />
+    <meta property="og:site_name" content="João Gabriel Vaz" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="pt_BR" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:image" content={socialImage.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="João Gabriel Vaz — jgvaz / jg2alv — Computer Science, DCC/UFMG" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage.href} />
+    <meta name="twitter:image:alt" content="João Gabriel Vaz — jgvaz / jg2alv — Computer Science, DCC/UFMG" />
+    <link rel="canonical" href={canonicalURL.href} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <title>{title}</title>
+    <script type="application/ld+json" is:inline set:html={serializeStructuredData(schema)} />
     <script is:inline define:vars={{ preferenceKeys: PREFERENCE_KEYS }}>
       (() => {
         let savedTheme = null;

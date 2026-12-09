@@ -9,7 +9,8 @@ const inferredBase =
 
 export default defineConfig({
   output: 'static',
-  site: process.env.SITE_URL ?? (githubOwner ? `https://${githubOwner}.github.io` : undefined),
+  devToolbar: { enabled: false },
+  site: process.env.SITE_URL ?? (githubOwner ? `https://${githubOwner}.github.io` : 'https://jg2alv.github.io'),
   base: process.env.PUBLIC_BASE_PATH ?? inferredBase,
   trailingSlash: 'always',
 });

@@ -1,4 +1,5 @@
 import { currentLanguage } from './i18n';
+import { initProjectListContext } from './project-context';
 
 function queryTerms(query: string) {
   return query
@@ -31,6 +32,12 @@ export function initProjectSearch() {
   const clear = root.querySelector<HTMLButtonElement>('[data-clear-filters]');
   const status = root.querySelector<HTMLElement>('[data-search-status]');
   const count = root.querySelector<HTMLElement>('[data-filter-count]');
+  const activeFilters = root.querySelector<HTMLElement>('[data-active-filters]');
+  const chips = root.querySelector<HTMLElement>('[data-active-filter-chips]');
+  const knownTags = new Set(buttons.map((button) => button.dataset.filterValue));
+  const initialQuery = new URLSearchParams(window.location.search).get('q');
+  if (input && initialQuery !== null) input.value = initialQuery;
+  const listContext = initProjectListContext(root, cards);
 
   const update = () => {
     const terms = queryTerms(input?.value ?? '');
@@ -73,6 +80,40 @@ export function initProjectSearch() {
       count.textContent = String(activeCount);
       count.hidden = activeCount === 0;
     }
+    if (activeFilters) activeFilters.hidden = terms.length === 0;
+    if (chips) {
+      const focusedTag = document.activeElement instanceof HTMLElement && chips.contains(document.activeElement)
+        ? document.activeElement.dataset.removeTag : undefined;
+      chips.replaceChildren();
+      selectedTags.forEach((tag) => {
+        if (!knownTags.has(tag)) return;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'filter-chip active-filter-chip';
+        chip.dataset.removeTag = tag;
+        chip.textContent = `#${tag} `;
+        const label = currentLanguage() === 'pt' ? 'Remover filtro' : currentLanguage() === 'es' ? 'Quitar filtro' : 'Remove filter';
+        chip.setAttribute('aria-label', `${label} #${tag}`);
+        const close = document.createElement('span');
+        close.setAttribute('aria-hidden', 'true');
+        close.textContent = '×';
+        chip.append(close);
+        chip.addEventListener('click', () => {
+          if (!input) return;
+          input.value = input.value.split(/\s+/).filter((token) => token.toLowerCase() !== `#${tag}`).join(' ');
+          update();
+          input.focus();
+        });
+        chips.append(chip);
+        if (tag === focusedTag) chip.focus({ preventScroll: true });
+      });
+    }
+    const url = new URL(window.location.href);
+    const query = input?.value.trim() ?? '';
+    if (query) url.searchParams.set('q', query);
+    else url.searchParams.delete('q');
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.href);
+    listContext.updateLinks();
   };
 
   input?.addEventListener('input', update);
@@ -115,4 +156,5 @@ export function initProjectSearch() {
   });
 
   update();
+  listContext.restore();
 }

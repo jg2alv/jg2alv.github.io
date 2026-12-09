@@ -1,11 +1,18 @@
-import { applyTranslations } from './i18n';
+import { withBase } from '../utils/paths';
 
 export function initNavigation() {
   const sidebar = document.querySelector<HTMLElement>('.sidebar');
   if (!sidebar || sidebar.dataset.ready === 'true') return;
   sidebar.dataset.ready = 'true';
   const links = Array.from(sidebar.querySelectorAll<HTMLAnchorElement>('[data-section-link]'));
-  const currentSection = document.querySelector<HTMLElement>('[data-current-section]');
+  const homeURL = new URL(withBase('/'), window.location.href);
+  const hasHomeLink = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href]')).some((link) => {
+    const target = new URL(link.href);
+    return target.origin === homeURL.origin
+      && target.pathname.replace(/\/+$/, '') === homeURL.pathname.replace(/\/+$/, '')
+      && (!target.hash || target.hash === '#home');
+  });
+  const canAutoHide = document.body.dataset.activePage === 'home' || hasHomeLink;
   const mobile = window.matchMedia('(max-width: 850px)');
   let previousScroll = window.scrollY;
   let scrollFrame = 0;
@@ -25,7 +32,7 @@ export function initNavigation() {
     scrollFrame = 0;
     const position = window.scrollY;
     const movement = position - previousScroll;
-    if (position <= 120 || movement < -3 || pointerNearEdge || pointerOverRail || hasKeyboardFocus()) {
+    if (!canAutoHide || position <= 120 || movement < -3 || pointerNearEdge || pointerOverRail || hasKeyboardFocus()) {
       reveal();
     } else if (movement > 3) {
       sidebar?.classList.add('is-retracted');
@@ -67,10 +74,6 @@ export function initNavigation() {
       if (active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
-    if (currentSection) {
-      currentSection.dataset.i18n = `nav.${section}`;
-      applyTranslations(currentSection.parentElement ?? document);
-    }
   }
 
   links.forEach((link) => link.addEventListener('click', () => {
